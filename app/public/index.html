@@ -46,6 +46,11 @@
     .page-detail .navbar .left .compose { display: none; }
     .view-master-detail .page-master-detail .navbar .left .compose { display: flex; }   /* compose sits in the note's toolbar, as in Notes */
     .view-master-detail .page-master-detail .navbar .navbar-inner { justify-content: space-between; }
+    /* a bar's button group with no buttons in it (no search or compose in Recently Deleted, say) is not drawn: Framework7
+       would otherwise show it as an empty glass circle */
+    .navbar .left:not(:has(> *)), .navbar .right:not(:has(> *)) { display: none !important; }
+    .navbar .navbar-inner > .right { margin-left: auto !important; }   /* on the trailing edge even when there is no left group */
+    .navbar .link.danger { color: var(--f7-color-red, #ff3b30); }
     /* the list's sidebar button shows only while the sidebar is hidden (the whole glass button, not just its icon) */
     .panel-left.panel-in-breakpoint ~ .view-main .sidebar-slot { display: none !important; }
 
@@ -123,7 +128,7 @@
     .note-body { margin-top: 18px; min-height: 400px; resize: none; font-size: 17px; line-height: 26px; }
     .note-title::placeholder, .note-body::placeholder { color: var(--soft); opacity: 1; }
     .note-read { white-space: pre-wrap; user-select: text; font-size: 17px; line-height: 26px; margin-top: 18px; }
-    .note-read.note-title { white-space: normal; }
+    .note-read.note-title { white-space: normal; margin-top: 22px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.4px; }
     @media (prefers-color-scheme: dark) { .note-title, .note-body, .note-read { color: rgb(255 255 255 / 0.86); } }
     .limit { font-size: 13px; color: var(--soft); }
     .banner { display: flex; gap: 10px; margin: 8px 16px 0; padding: 14px 14px 2px; background: var(--wash); border-radius: 20px; }
