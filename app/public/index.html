@@ -30,8 +30,8 @@
   <style>
     /* Layout only. Colour, material, bars, radii and type come from Framework7 v9's iOS 26 theme and the system. */
     :root {
-      --f7-page-master-width: clamp(300px, 34vw, 360px);
-      --f7-panel-width: clamp(240px, 28vw, 300px);
+      --f7-page-master-width: 340px;   /* Notes: sidebar 280 · list 340 · note the rest, on an 11" iPad */
+      --f7-panel-width: 280px;
       --soft: color-mix(in srgb, currentColor 56%, transparent);        /* secondary text */
       --wash: color-mix(in srgb, currentColor 8%, transparent);         /* a quiet fill */
       --pick: color-mix(in srgb, var(--f7-theme-color) 16%, transparent); /* a selected row */
@@ -42,10 +42,21 @@
     .f7-icons { font-size: 22px; }
 
     /* In Master-Detail the list is always beside the note; the sidebar button is only for when the panel is hidden. */
-    .view-master-detail .page-master-detail .navbar .left { display: none; }
-    .view-master-detail .page-master-detail .navbar .navbar-inner { justify-content: flex-end; }   /* actions sit on the trailing edge */
+    .view-master-detail .page-master-detail .navbar .left .back { display: none; }
+    .page-detail .navbar .left .compose { display: none; }
+    .view-master-detail .page-master-detail .navbar .left .compose { display: flex; }   /* compose sits in the note's toolbar, as in Notes */
+    .view-master-detail .page-master-detail .navbar .navbar-inner { justify-content: space-between; }
     /* the list's sidebar button shows only while the sidebar is hidden (the whole glass button, not just its icon) */
     .panel-left.panel-in-breakpoint ~ .view-main .sidebar-slot { display: none !important; }
+
+    /* Surfaces: the list and the note are white (black in dark), only the sidebar is grey (Notes) */
+    .view-main { --f7-page-bg-color: #fff; }
+    .view-main .page { background: var(--f7-page-bg-color); }
+    .view-master-detail .page-master { border-right: 0.5px solid rgb(60 60 67 / 0.18); }
+    @media (prefers-color-scheme: dark) {
+      .view-main { --f7-page-bg-color: #000; }
+      .view-master-detail .page-master { border-right-color: rgb(84 84 88 / 0.6); }
+    }
 
     /* Folders: Notes' sidebar, flush and full height in its own warm grey, buttons in its bar, no large title */
     .panel-left { --f7-panel-bg-color: #ecebe8; border-right: 0.5px solid rgb(60 60 67 / 0.18); }
@@ -55,25 +66,30 @@
     .page-folders .navbar .right { gap: 8px; margin-left: auto; }
     .folders-heading { margin: 10px 24px 4px; font-size: 20px; font-weight: 600; color: var(--soft); }
     .folders-list .list, .folders-list ul { background: none; }
-    .folders-list { margin-top: 0; margin-bottom: 8px; --f7-list-bg-color: transparent; --f7-list-inset-side-margin: 12px; }
-    .sidebar-footer { padding: 8px 24px 20px; font-size: 13px; color: var(--soft); }
+    .folders-list { margin-top: 0; margin-bottom: 8px; --f7-list-bg-color: transparent; --f7-list-inset-side-margin: 14px;
+      --f7-list-item-min-height: 42px; --f7-list-item-padding-vertical: 6px; }
+    .folders-list .item-media .f7-icons { font-size: 27px; }
     @media (prefers-color-scheme: dark) { .panel-left { --f7-panel-bg-color: #1c1c1e; border-right-color: rgb(84 84 88 / 0.5); } }
     .folders-list a.item-content { color: inherit; }
-    .folders-list .item-media { min-width: 28px; color: #e2a800; display: flex; justify-content: center; }   /* Notes' folder yellow */
+    .folders-list .item-media { min-width: 28px; color: #dcb03c; display: flex; justify-content: center; }   /* Notes' folder yellow */
     .folders-list .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .folders-list .item-after { font-variant-numeric: tabular-nums; }
-    .folders-list a.on { background: rgb(120 120 128 / 0.16); border-radius: 12px; }   /* Notes selects a folder in grey */
+    .folders-list a.on { background: rgb(120 120 128 / 0.16); border-radius: 21px; }   /* Notes selects a folder in a grey capsule */
     .page-folders .toolbar .link { gap: 8px; }
 
     /* The notes list */
-    .group-heading { display: flex; align-items: center; gap: 6px; margin: 20px 32px 8px; font-size: 20px; font-weight: 700; }
-    .group-heading .f7-icons { font-size: 14px; color: var(--soft); }
-    .notes-list.list { margin-top: 0; }
+    .group-heading { margin: 22px 24px 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .notes-list.list { margin: 0; --f7-list-bg-color: transparent; }
+    .notes-list ul::before, .notes-list ul::after, .notes-list .item-inner::after { display: none !important; }   /* our own hairlines below */
+    .notes-list li > a.item-content { margin: 0 16px; padding-left: 28px; border-radius: 20px; }
+    .notes-list li > a .item-inner { padding-right: 16px; }
+    .notes-list li + li > a .item-inner { box-shadow: 0 -0.5px 0 rgb(60 60 67 / 0.29); }   /* hairline from the text to the edge */
+    .notes-list li.on > a .item-inner, .notes-list li.on + li > a .item-inner { box-shadow: none; }
     .page-master .page-content > .group-heading:first-child, .page-master .results-note + .group-heading { margin-top: 8px; }
     .notes-list .item-inner { min-width: 0; }
     .notes-list .item-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .notes-list .item-subtitle { display: flex; gap: 8px; min-width: 0; }
-    .notes-list .item-subtitle .when { flex: none; white-space: nowrap; }
+    .notes-list .item-subtitle .when { flex: none; white-space: nowrap; color: var(--soft); }
     .notes-list .item-subtitle .preview { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .notes-list .item-text { display: flex; align-items: center; gap: 6px; -webkit-line-clamp: 1; }
     .notes-list .item-text .f7-icons { font-size: 13px; }
@@ -82,16 +98,30 @@
     /* v9's glass rows are translucent, so closed swipe actions sit under the row and would eat taps */
     .notes-list .swipeout:not(.swipeout-opened) .swipeout-actions-right { pointer-events: none; }
     .notes-list .swipeout.swipeout-opened .swipeout-actions-right, .notes-list .swipeout-actions-right a { pointer-events: auto; }
-    .notes-list li.on > a, .notes-list li.on .swipeout-content { background: var(--pick); }
+    .notes-list li.on > a, .notes-list li.on .swipeout-content { background: var(--f7-theme-color); color: #fff; }
+    .notes-list li.on .item-title { color: #fff; }
+    .notes-list li.on .when, .notes-list li.on .preview, .notes-list li.on .item-text { color: rgb(255 255 255 / 0.86); }
+    /* the list's title is Notes': left, with the count under it */
+    .page-master .navbar .navbar-inner { justify-content: space-between; }
+    .page-master .navbar .title { position: static; transform: none; text-align: left; margin-left: 8px; display: flex; flex-direction: column;
+      align-items: flex-start; line-height: 1.2; }
+    .page-master .navbar .title .subtitle { font-size: 15px; font-weight: 400; color: var(--soft); }
     .list-foot { text-align: center; font-size: 13px; color: var(--soft); margin: 20px 16px 0; }
+    @media (prefers-color-scheme: dark) { .notes-list li + li > a .item-inner { box-shadow: 0 -0.5px 0 rgb(84 84 88 / 0.65); } }
     .results-note { font-size: 13px; color: var(--soft); margin: 12px 32px -8px; }
 
     /* The note: plain text, a readable column */
     .stamps { text-align: center; font-size: 13px; color: var(--soft); padding: 8px 16px 0; }
-    .readable { display: block; width: calc(100% - 32px); max-width: 640px; margin: 12px 16px 0; }
-    .note-text { min-height: 400px; resize: none; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; overflow-wrap: anywhere; caret-color: var(--f7-theme-color); }
-    .note-text::placeholder { color: var(--soft); opacity: 1; }
-    .note-read { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+    .readable { display: block; width: calc(100% - 76px); max-width: 680px; margin: 0 38px; }
+    /* the first line is the note's title, as Notes styles it; the rest is the body */
+    .note-title, .note-body, .note-read { border: 0; outline: 0; background: transparent; padding: 0; caret-color: var(--f7-theme-color);
+      color: rgb(0 0 0 / 0.72); overflow-wrap: anywhere; font-family: inherit; }
+    .note-title { margin-top: 22px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.4px; }
+    .note-body { margin-top: 18px; min-height: 400px; resize: none; font-size: 17px; line-height: 26px; }
+    .note-title::placeholder, .note-body::placeholder { color: var(--soft); opacity: 1; }
+    .note-read { white-space: pre-wrap; user-select: text; font-size: 17px; line-height: 26px; margin-top: 18px; }
+    .note-read.note-title { white-space: normal; }
+    @media (prefers-color-scheme: dark) { .note-title, .note-body, .note-read { color: rgb(255 255 255 / 0.86); } }
     .limit { font-size: 13px; color: var(--soft); }
     .banner { display: flex; gap: 10px; margin: 8px 16px 0; padding: 14px 14px 2px; background: var(--wash); border-radius: 20px; }
     .banner .f7-icons { color: var(--f7-color-red, #ff3b30); margin-top: 2px; }
@@ -284,7 +314,9 @@
     const mainRouter = () => f7.views.main.router;
     // In Master-Detail the detail pane shows one page at a time: replace it rather than stacking another. Below 700 it's a normal push.
     let detailOpen = false;
-    const go = (url) => { const replace = wide() && detailOpen; detailOpen = true; mainRouter().navigate(url, { reloadCurrent: replace }); };
+    // Beside the list (Master-Detail) a note's page just changes its content, with no slide; in one column it slides
+    // in as a pushed page.
+    const go = (url) => { const replace = wide() && detailOpen; detailOpen = true; mainRouter().navigate(url, { reloadCurrent: replace, animate: !wide() }); };
     // Anything that changes what's open runs one at a time, so a quick second tap can't interleave with the first.
     let queue = Promise.resolve();
     const serial = (fn) => (...args) => (queue = queue.then(() => fn(...args)).catch((e) => console.error(e)));
@@ -343,9 +375,86 @@
         E.note = await data.create(S().loc.kind === "folder" ? S().loc.id : firstFolder().id); E.draft = null;
         patch({ selected: E.note.id, bump: S().bump + 1 }); await refresh();
         go("/note/" + E.note.id + "/");
-        setTimeout(() => { const t = document.querySelector(".page-detail textarea"); if (t) t.focus(); }, 350);
+        setTimeout(() => { const t = document.querySelector(".page-detail .note-title"); if (t) t.focus(); }, 350);
       } catch (e) { toast(e.message); }
     });
+
+    // The note is one text. Its first line shows as the title (as Notes styles it) and the rest as the body; Enter in the
+    // title moves on to the body, Backspace at the body's start joins it back, a pasted line break splits the text.
+    function splitNote(text) {
+      const nl = text.indexOf("\n");
+      return nl < 0 ? [text, "", false] : [text.slice(0, nl), text.slice(nl + 1), true];
+    }
+    function noteFields() {
+      const page = document.querySelector(".page-detail.page-current") || document.querySelector(".page-detail");
+      return page ? [page.querySelector(".note-title"), page.querySelector(".note-body")] : [null, null];
+    }
+    function typeFields() {
+      const [t, b] = noteFields();
+      if (!t || !b) return;
+      type(b.value || b.dataset.split === "1" ? t.value + "\n" + b.value : t.value);
+    }
+    function joinBody(t, b, rest) {
+      b.value = rest + (b.value || b.dataset.split === "1" ? "\n" + b.value : "");
+      b.dataset.split = "1";
+    }
+    function titleKey(e) {
+      const [t, b] = noteFields();
+      if (!t || !b) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const after = t.value.slice(t.selectionEnd);
+        t.value = t.value.slice(0, t.selectionStart);
+        joinBody(t, b, after);
+        typeFields();
+        b.focus();
+        b.setSelectionRange(after.length, after.length);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        b.focus();
+        b.setSelectionRange(0, 0);
+      }
+    }
+    function bodyKey(e) {
+      const [t, b] = noteFields();
+      if (!t || !b || b.selectionStart !== 0 || b.selectionEnd !== 0) return;
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        const nl = b.value.indexOf("\n"), at = t.value.length;
+        t.value += nl < 0 ? b.value : b.value.slice(0, nl);
+        b.value = nl < 0 ? "" : b.value.slice(nl + 1);
+        b.dataset.split = nl < 0 ? "" : "1";
+        typeFields();
+        t.focus();
+        t.setSelectionRange(at, at);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        t.focus();
+        t.setSelectionRange(t.value.length, t.value.length);
+      }
+    }
+    function titlePaste(e) {
+      const text = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+      if (!/[\r\n]/.test(text)) return;
+      e.preventDefault();
+      const [t, b] = noteFields();
+      const lines = text.replace(/\r\n?/g, "\n").split("\n");
+      const after = t.value.slice(t.selectionEnd);
+      t.value = t.value.slice(0, t.selectionStart) + lines[0];
+      const rest = lines.slice(1).join("\n");
+      joinBody(t, b, rest + after);
+      typeFields();
+      b.focus();
+      b.setSelectionRange(rest.length, rest.length);
+    }
+    function saveOnBlur() {
+      // moving between the title and the body isn't leaving the note
+      setTimeout(() => {
+        const [t, b] = noteFields();
+        if (document.activeElement === t || document.activeElement === b) return;
+        if (E.draft !== null && !S().banner) save();
+      }, 0);
+    }
 
     // Saving: about 0.6s after typing stops, on blur, on leaving.
     function type(text) {
@@ -484,10 +593,11 @@
           <div class="page-content">
             ${failed.value ? $h`<div></div>` : $h`
               <div class="folders-heading" role="heading" aria-level="2">Folders</div>
-              <div class="list inset folders-list no-hairlines"><ul>${row("doc_plaintext", "All Notes", { kind: "all" })}</ul></div>
-              <div class="list inset folders-list no-hairlines"><ul>${folders.value.map((f) => row("folder", f.name, { kind: "folder", id: f.id }))}</ul></div>
-              <div class="list inset folders-list no-hairlines"><ul>${row("trash", "Recently Deleted", { kind: "deleted" })}</ul></div>
-              <div class="sidebar-footer">Notes v0.0.0-dev</div>`}
+              <div class="list inset folders-list no-hairlines"><ul>
+                ${row("folder", "All Notes", { kind: "all" })}
+                ${folders.value.map((f) => row("folder", f.name, { kind: "folder", id: f.id }))}
+                ${row("trash", "Recently Deleted", { kind: "deleted" })}
+              </ul></div>`}
           </div>
         </div>`;
     };
@@ -498,7 +608,7 @@
       $onMounted(() => {
         const input = $el.value.find("input[type=search]");
         input.on("input", (e) => { patch({ query: e.target.value }); clearTimeout(E.searchTimer); E.searchTimer = setTimeout(runSearch, 200); });
-        $el.value.find(".searchbar").on("searchbar:clear", () => { patch({ query: "", searchIds: null }); });
+        $el.value.find(".searchbar").on("searchbar:clear searchbar:disable", () => { patch({ query: "", searchIds: null }); });
       });
       const empty = (icon, title, text, action) => $h`<div class="empty"><i class="icon f7-icons">${icon}</i><h3>${title}</h3><p>${text}</p>${action ? $h`<a href="#" class="button" @click=${(e) => { e.preventDefault(); newNote(); }}>${action}</a>` : ""}</div>`;
       return () => {
@@ -511,14 +621,15 @@
             <div class="navbar-bg"></div>
             <div class="navbar-inner">
               <div class="left sidebar-slot"><a href="#" class="link icon-only sidebar-button" aria-label="Show Folders" @click=${(e) => { e.preventDefault(); toggleSidebar(); }}><i class="icon f7-icons">sidebar_left</i></a></div>
-              <div class="title">${placeTitle()}</div>
+              <div class="title">${placeTitle()}<span class="subtitle">${vis.length} Note${vis.length === 1 ? "" : "s"}</span></div>
               <div class="right">
                 ${canDeleteFolder() && !failed.value ? $h`<a href="#" class="link icon-only" aria-label="Delete folder" @click=${(e) => { e.preventDefault(); alertFor("deleteFolder", S().loc.id); }}><i class="icon f7-icons">trash</i></a>` : ""}
-                ${!deleted && !failed.value ? $h`<a href="#" class="link icon-only" aria-label="New Note" @click=${(e) => { e.preventDefault(); newNote(); }}><i class="icon f7-icons">square_pencil</i></a>` : ""}
+                ${deleted || failed.value ? "" : $h`<a href="#" class="link icon-only searchbar-enable" data-searchbar=".page-master .searchbar" aria-label="Search notes"><i class="icon f7-icons">search</i></a>`}
+                ${!deleted && !failed.value && !wide() ? $h`<a href="#" class="link icon-only" aria-label="New Note" @click=${(e) => { e.preventDefault(); newNote(); }}><i class="icon f7-icons">square_pencil</i></a>` : ""}
               </div>
-              ${deleted ? "" : $h`<div class="subnavbar"><form class="searchbar searchbar-init" @submit=${(e) => e.preventDefault()}>
-                <div class="searchbar-inner"><div class="searchbar-input-wrap"><input type="search" placeholder="Search" aria-label="Search notes" autocomplete="off"/><i class="searchbar-icon"></i><span class="input-clear-button"></span></div></div>
-              </form></div>`}
+              ${deleted ? "" : $h`<form class="searchbar searchbar-expandable searchbar-init" @submit=${(e) => e.preventDefault()}>
+                <div class="searchbar-inner"><div class="searchbar-input-wrap"><input type="search" placeholder="Search" aria-label="Search notes" autocomplete="off"/><i class="searchbar-icon"></i><span class="input-clear-button"></span></div><span class="searchbar-disable-button">Cancel</span></div>
+              </form>`}
             </div>
           </div>
           <div class="page-content">
@@ -528,13 +639,13 @@
                 : vis.length === 0 ? empty("search", "No Results", "No note says “" + S().query + "”.", null) : $h`
                   ${searching() ? $h`<div class="results-note">Results from all folders</div>` : ""}
                   ${groups.map((g) => $h`
-                    <div class="group-heading">${g.heading === "Pinned" ? $h`<i class="icon f7-icons">pin_fill</i>` : ""}<span>${g.heading}</span></div>
-                    <div class="list inset list-strong media-list notes-list ${wide() ? "no-chevron" : ""}"><ul>${g.notes.map((n) => {
+                    <div class="group-heading" role="heading" aria-level="2">${g.heading}</div>
+                    <div class="list media-list notes-list ${wide() ? "no-chevron" : ""}"><ul>${g.notes.map((n) => {
                       const on = selected.value === n.id && wide(), time = rowTime(n.edited);
                       return $h`<li class="swipeout ${on ? "on" : ""}" key="${n.id}">
                         <a href="#" class="item-content item-link swipeout-content" @click=${(e) => { e.preventDefault(); choose(n.id); }} aria-label="${n.title}, ${time}, ${n.preview}${showFolder ? ", in " + folderName(n.folder) : ""}${n.pinned ? ", pinned" : ""}">
                           <div class="item-inner">
-                            <div class="item-title-row"><div class="item-title">${n.title}</div>${n.pinned ? $h`<i class="icon f7-icons pin">pin_fill</i>` : ""}</div>
+                            <div class="item-title-row"><div class="item-title">${n.title}</div></div>
                             <div class="item-subtitle"><span class="when">${time}</span><span class="preview">${n.preview}</span></div>
                             ${showFolder ? $h`<div class="item-text"><i class="icon f7-icons">folder</i><span>${folderName(n.folder)}</span></div>` : ""}
                           </div>
@@ -545,7 +656,6 @@
                         </div>`}
                       </li>`;
                     })}</ul></div>`)}
-                  <div class="list-foot">${vis.length} Note${vis.length === 1 ? "" : "s"}</div>
                   ${deleted ? $h`<div class="list-foot" style="margin-top:8px">Deleted notes are removed after ${LIMIT.keepDays} days.</div>` : ""}
                 `}
           </div>
@@ -567,7 +677,10 @@
           <div class="navbar">
             <div class="navbar-bg"></div>
             <div class="navbar-inner">
-              <div class="left"><a href="#" class="link back" @click=${(e) => { e.preventDefault(); (async () => { if (await leave()) mainRouter().back(); })(); }} aria-label="Back to ${placeTitle()}"><i class="icon icon-back"></i></a></div>
+              <div class="left">
+                <a href="#" class="link back" @click=${(e) => { e.preventDefault(); (async () => { if (await leave()) mainRouter().back(); })(); }} aria-label="Back to ${placeTitle()}"><i class="icon icon-back"></i></a>
+                ${S().loc.kind === "deleted" ? "" : $h`<a href="#" class="link icon-only compose" aria-label="New Note" @click=${(e) => { e.preventDefault(); newNote(); }}><i class="icon f7-icons">square_pencil</i></a>`}
+              </div>
               <div class="right">
                 ${gone ? $h`
                   <a href="#" class="link" aria-label="Recover note" @click=${(e) => { e.preventDefault(); recover(); }}>Recover</a>
@@ -580,10 +693,18 @@
           </div>
           <div class="page-content">
             ${banner.value ? $h`<div class="banner" role="alert"><i class="icon f7-icons">exclamationmark_triangle_fill</i><div><p>${banner.value}</p><a href="#" @click=${(e) => { e.preventDefault(); save(); }}>Try Saving Again</a></div></div>` : ""}
-            <div class="stamps">${gone ? $h`<div>Deleted ${longDate(n.deleted)} at ${hhmm(n.deleted)}</div>` : ""}<div>${editedLine(n.edited)}</div></div>
+            ${gone ? $h`<div class="stamps"><div>Deleted ${longDate(n.deleted)} at ${hhmm(n.deleted)}</div></div>` : ""}
             ${gone ? "" : $h`<div class="readable limit" ${lim ? "" : "hidden"}>${lim || ""}</div>`}
-            ${gone ? $h`<div class="readable note-read">${n.text}</div>`
-              : $h`<textarea class="readable note-text" aria-label="Note text" placeholder="Start writing" spellcheck="true" @input=${(e) => type(e.target.value)} @blur=${() => { if (E.draft !== null && !S().banner) save(); }}>${shown()}</textarea>`}
+            ${(() => {
+              const [title, body, split] = splitNote(gone ? n.text : shown());
+              if (gone) return $h`<div><div class="readable note-read note-title" role="heading" aria-level="1">${title}</div><div class="readable note-read">${body}</div></div>`;
+              return $h`<div>
+                <input class="readable note-title" aria-label="Note title" placeholder="Start writing" spellcheck="true" autocomplete="off" value="${title}"
+                  @input=${typeFields} @keydown=${titleKey} @paste=${titlePaste} @blur=${saveOnBlur}/>
+                <textarea class="readable note-body" aria-label="Note text" spellcheck="true" data-split="${split ? "1" : ""}"
+                  @input=${typeFields} @keydown=${bodyKey} @blur=${saveOnBlur}>${body}</textarea>
+              </div>`;
+            })()}
           </div>
         </div>`;
       };
@@ -591,7 +712,9 @@
 
     const NoNotePage = (props, { $h }) => () => $h`
       <div class="page page-detail page-detail-empty" data-name="none">
-        <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner"></div></div>
+        <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
+          <div class="left">${S().loc.kind === "deleted" ? "" : $h`<a href="#" class="link icon-only compose" aria-label="New Note" @click=${(e) => { e.preventDefault(); newNote(); }}><i class="icon f7-icons">square_pencil</i></a>`}</div>
+        </div></div>
         <div class="page-content"><div class="empty"><i class="icon f7-icons">doc_plaintext</i><h3>No Note Selected</h3><p>Pick a note, or start one.</p></div></div>
       </div>`;
 
@@ -648,7 +771,7 @@
     // ======== start ========
     const f7 = new Framework7({
       el: "#app", component: App, name: "Notes", theme: "ios", darkMode: "auto", store,
-      colors: { primary: "#e2a800" },   // Notes' yellow: pins, the selected note, the caret, buttons
+      colors: { primary: "#dcb03c" },   // Notes' yellow: pins, the selected note, the caret, buttons
       view: { masterDetailBreakpoint: 700 },
       panel: { visibleBreakpoint: 900 },
       popup: { closeOnEscape: true },
