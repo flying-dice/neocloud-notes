@@ -681,7 +681,7 @@
             <div class="navbar-bg"></div>
             <div class="navbar-inner">
               <div class="left">
-                <a href="#" class="link back" @click=${(e) => { e.preventDefault(); (async () => { if (await leave()) mainRouter().back(); })(); }} aria-label="Back to ${placeTitle()}"><i class="icon icon-back"></i></a>
+                ${wide() ? "" : $h`<a href="#" class="link back" @click=${(e) => { e.preventDefault(); (async () => { if (await leave()) mainRouter().back(); })(); }} aria-label="Back to ${placeTitle()}"><i class="icon icon-back"></i></a>`}
                 ${S().loc.kind === "deleted" ? "" : $h`<a href="#" class="link icon-only compose" aria-label="New Note" @click=${(e) => { e.preventDefault(); newNote(); }}><i class="icon f7-icons">square_pencil</i></a>`}
               </div>
               <div class="right">
