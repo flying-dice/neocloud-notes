@@ -18,7 +18,8 @@ package:
   image: curlimages/curl:8.11.1
   script:
     - VERSION="${CI_COMMIT_TAG#v}"
-    - sed -i "s/\"version\":[[:space:]]*\"[^\"]*\"/\"version\": \"${VERSION}\"/" app/neocloud.json
+    - |
+      sed -i "s/\"version\":[[:space:]]*\"[^\"]*\"/\"version\": \"${VERSION}\"/" app/neocloud.json
     - cat app/neocloud.json
     - tar czf "notes-${VERSION}.tar.gz" -C app .
     - tar tzf "notes-${VERSION}.tar.gz"
