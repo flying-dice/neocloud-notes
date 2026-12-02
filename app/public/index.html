@@ -10,8 +10,8 @@
   <!--
     Notes, a Framework7 v9 app in Apple's current design language (iOS / iPadOS 26, Liquid Glass).
 
-    Framework7 does the structure and the look: a Main App Component holding a floating left Panel (Folders, always
-    visible from 900px) next to the main View, whose Router uses Master-Detail from 700px (list | note) and plain
+    Framework7 does the structure and the look: a Main App Component holding a left Panel (Folders: a flush,
+    full-height sidebar as in Apple's Notes, visible from 900px and hidden with its sidebar button) next to the main View, whose Router uses Master-Detail from 700px (list | note) and plain
     navigation below. Pages are Router Components over a Framework7 Store. Navbar, Searchbar, Lists with Swipeout,
     Popover, Popup, Dialog and Toast are Framework7's own, so bars, the sidebar, popovers and alerts are Liquid Glass.
 
@@ -44,15 +44,25 @@
     /* In Master-Detail the list is always beside the note; the sidebar button is only for when the panel is hidden. */
     .view-master-detail .page-master-detail .navbar .left { display: none; }
     .view-master-detail .page-master-detail .navbar .navbar-inner { justify-content: flex-end; }   /* actions sit on the trailing edge */
-    @media (min-width: 900px) { .sidebar-slot { display: none !important; } }   /* the whole glass button, not just its icon */
+    /* the list's sidebar button shows only while the sidebar is hidden (the whole glass button, not just its icon) */
+    .panel-left.panel-in-breakpoint ~ .view-main .sidebar-slot { display: none !important; }
 
-    /* Folders (the panel's view) */
-    .folders-list { margin-top: 0; margin-bottom: 8px; }
+    /* Folders: Notes' sidebar, flush and full height in its own warm grey, buttons in its bar, no large title */
+    .panel-left { --f7-panel-bg-color: #ecebe8; border-right: 0.5px solid rgb(60 60 67 / 0.18); }
+    .panel-left .page, .panel-left .view { background: var(--f7-panel-bg-color); }
+    .page-folders .navbar .title { display: none; }
+    .page-folders .navbar .navbar-inner { justify-content: flex-end; }   /* the bar's buttons on the trailing edge, as in Notes */
+    .page-folders .navbar .right { gap: 8px; margin-left: auto; }
+    .folders-heading { margin: 10px 24px 4px; font-size: 20px; font-weight: 600; color: var(--soft); }
+    .folders-list .list, .folders-list ul { background: none; }
+    .folders-list { margin-top: 0; margin-bottom: 8px; --f7-list-bg-color: transparent; --f7-list-inset-side-margin: 12px; }
+    .sidebar-footer { padding: 8px 24px 20px; font-size: 13px; color: var(--soft); }
+    @media (prefers-color-scheme: dark) { .panel-left { --f7-panel-bg-color: #1c1c1e; border-right-color: rgb(84 84 88 / 0.5); } }
     .folders-list a.item-content { color: inherit; }
-    .folders-list .item-media { min-width: 28px; color: var(--f7-theme-color); display: flex; justify-content: center; }
+    .folders-list .item-media { min-width: 28px; color: #e2a800; display: flex; justify-content: center; }   /* Notes' folder yellow */
     .folders-list .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .folders-list .item-after { font-variant-numeric: tabular-nums; }
-    .folders-list a.on { background: var(--pick); border-radius: 12px; }
+    .folders-list a.on { background: rgb(120 120 128 / 0.16); border-radius: 12px; }   /* Notes selects a folder in grey */
     .page-folders .toolbar .link { gap: 8px; }
 
     /* The notes list */
@@ -437,6 +447,15 @@
     }
     function openNewFolder(initial = "") { patch({ sheet: initial, sheetError: null }); f7.popup.open(".popup-folder"); }
 
+    /** The sidebar button: from 900px it hides or shows the docked sidebar (as Notes' does); below, it opens the drawer. */
+    function toggleSidebar() {
+      const panel = f7.panel.get("left");
+      if (!panel) return;
+      if (window.innerWidth >= 900) panel.toggleVisibleBreakpoint();
+      else if (panel.opened) panel.close();
+      else panel.open();
+    }
+
     // ======== components (Router Components, rendered with $h over the Store) ========
     const I = (name, extra = "") => `<i class="icon f7-icons ${extra}">${name}</i>`;
 
@@ -452,21 +471,23 @@
       };
       return () => $h`
         <div class="page page-folders" data-name="folders">
-          <div class="navbar navbar-large">
+          <div class="navbar">
             <div class="navbar-bg"></div>
-            <div class="navbar-inner"><div class="title-large"><div class="title-large-text">Folders</div></div></div>
-          </div>
-          <div class="toolbar toolbar-bottom">
-            <div class="toolbar-inner">
-              <a href="#" class="link" aria-label="New Folder" @click=${(e) => { e.preventDefault(); openNewFolder(); }}><i class="icon f7-icons">folder_badge_plus</i>New Folder</a>
+            <div class="navbar-inner">
+              <div class="title">Folders</div>
+              <div class="right">
+                <a href="#" class="link icon-only" aria-label="New Folder" @click=${(e) => { e.preventDefault(); openNewFolder(); }}><i class="icon f7-icons">folder_badge_plus</i></a>
+                <a href="#" class="link icon-only" aria-label="Hide Folders" @click=${(e) => { e.preventDefault(); toggleSidebar(); }}><i class="icon f7-icons">sidebar_left</i></a>
+              </div>
             </div>
           </div>
           <div class="page-content">
             ${failed.value ? $h`<div></div>` : $h`
+              <div class="folders-heading" role="heading" aria-level="2">Folders</div>
               <div class="list inset folders-list no-hairlines"><ul>${row("doc_plaintext", "All Notes", { kind: "all" })}</ul></div>
               <div class="list inset folders-list no-hairlines"><ul>${folders.value.map((f) => row("folder", f.name, { kind: "folder", id: f.id }))}</ul></div>
               <div class="list inset folders-list no-hairlines"><ul>${row("trash", "Recently Deleted", { kind: "deleted" })}</ul></div>
-              <div class="block-footer">Notes v0.0.0-dev</div>`}
+              <div class="sidebar-footer">Notes v0.0.0-dev</div>`}
           </div>
         </div>`;
     };
@@ -489,7 +510,7 @@
           <div class="navbar">
             <div class="navbar-bg"></div>
             <div class="navbar-inner">
-              <div class="left sidebar-slot"><a href="#" class="link icon-only panel-open sidebar-button" data-panel="left" aria-label="Show Folders"><i class="icon f7-icons">sidebar_left</i></a></div>
+              <div class="left sidebar-slot"><a href="#" class="link icon-only sidebar-button" aria-label="Show Folders" @click=${(e) => { e.preventDefault(); toggleSidebar(); }}><i class="icon f7-icons">sidebar_left</i></a></div>
               <div class="title">${placeTitle()}</div>
               <div class="right">
                 ${canDeleteFolder() && !failed.value ? $h`<a href="#" class="link icon-only" aria-label="Delete folder" @click=${(e) => { e.preventDefault(); alertFor("deleteFolder", S().loc.id); }}><i class="icon f7-icons">trash</i></a>` : ""}
@@ -616,7 +637,7 @@
     // The app: a left Panel (Folders) and the main View, with the two overlays above. Nothing here is reactive.
     const App = (props, { $h }) => () => $h`
       <div id="app">
-        <div class="panel panel-left panel-floating panel-init">
+        <div class="panel panel-left panel-init">
           <div class="view view-init" id="view-folders" data-url="/folders/"></div>
         </div>
         <div class="view view-main view-init" id="view-main" data-url="/"></div>
@@ -627,6 +648,7 @@
     // ======== start ========
     const f7 = new Framework7({
       el: "#app", component: App, name: "Notes", theme: "ios", darkMode: "auto", store,
+      colors: { primary: "#e2a800" },   // Notes' yellow: pins, the selected note, the caret, buttons
       view: { masterDetailBreakpoint: 700 },
       panel: { visibleBreakpoint: 900 },
       popup: { closeOnEscape: true },
