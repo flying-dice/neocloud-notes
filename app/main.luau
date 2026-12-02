@@ -14,6 +14,24 @@ local sql = require("neocloud:sql")
 local json = require("lib:json")
 local unicode = require("lib:unicode")
 
+-- Show up on the desktop (flying-dice/neocloud-apps): it owns the `registry` KV namespace and shares it with every app,
+-- and this app binds it as APPS (neocloud.json). Written on every load, so a new title or icon shows at once.
+do
+	local ok, problem = pcall(function()
+		require("neocloud:kv").bind("APPS"):put("notes", {
+			title = "Notes",
+			url = "/apps/notes/",
+			icon = "square_pencil",
+			color = "#f5b400",
+			description = "Notes in folders, pinned and searchable.",
+		})
+	end)
+	if not ok then
+		print("not on the desktop: " .. tostring(problem))
+	end
+end
+
+
 local LIMIT = { body = 20000, folder = 60, search = 100 }
 
 -- ---- schema, rules and sample data (run once per VM, under a lock so nodes starting together don't race) ----

@@ -1,5 +1,11 @@
 {
   "name": "Notes",
   "version": "0.0.0-dev",
-  "description": "An iPad-style notes app: Framework7 window, notes in the app's own Postgres schema."
+  "description": "An iPad-style notes app: Framework7 window, notes in the app's own Postgres schema.",
+  "bindings": {
+    "APPS": {
+      "kv": "apps/registry",
+      "optional": true
+    }
+  }
 }
