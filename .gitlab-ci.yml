@@ -1,6 +1,6 @@
 # neocloud-notes CI/CD: a vX.Y.Z tag (or vX.Y.Z-rc.N, a prerelease) publishes the app as a release archive.
 #
-#   package — stamp the tag into app/neocloud.json, tar the app directory into notes-<version>.tar.gz and upload it
+#   package — stamp the tag into app/neocloud.json (and the version footer), tar the app directory into notes-<version>.tar.gz and upload it
 #             to this project's generic package registry
 #   release — cut a GitLab release linking the archive
 #
@@ -20,6 +20,7 @@ package:
     - VERSION="${CI_COMMIT_TAG#v}"
     - |
       sed -i "s/\"version\":[[:space:]]*\"[^\"]*\"/\"version\": \"${VERSION}\"/" app/neocloud.json
+      sed -i "s/v0\.0\.0-dev/v${VERSION}/" app/public/index.html
     - cat app/neocloud.json
     - tar czf "notes-${VERSION}.tar.gz" -C app .
     - tar tzf "notes-${VERSION}.tar.gz"

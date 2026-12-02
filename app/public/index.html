@@ -465,7 +465,8 @@
             ${failed.value ? $h`<div></div>` : $h`
               <div class="list inset folders-list no-hairlines"><ul>${row("doc_plaintext", "All Notes", { kind: "all" })}</ul></div>
               <div class="list inset folders-list no-hairlines"><ul>${folders.value.map((f) => row("folder", f.name, { kind: "folder", id: f.id }))}</ul></div>
-              <div class="list inset folders-list no-hairlines"><ul>${row("trash", "Recently Deleted", { kind: "deleted" })}</ul></div>`}
+              <div class="list inset folders-list no-hairlines"><ul>${row("trash", "Recently Deleted", { kind: "deleted" })}</ul></div>
+              <div class="block-footer">Notes v0.0.0-dev</div>`}
           </div>
         </div>`;
     };
