@@ -74,7 +74,10 @@
     .folders-list .item-media { min-width: 28px; color: #dcb03c; display: flex; justify-content: center; }   /* Notes' folder yellow */
     .folders-list .item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .folders-list .item-after { font-variant-numeric: tabular-nums; }
-    .folders-list a.on { background: rgb(120 120 128 / 0.16); border-radius: 21px; }   /* Notes selects a folder in a grey capsule */
+    /* Notes selects a folder in a grey capsule, whichever row it is (Framework7's grouped list would round only the
+       first row's top corners and the last row's bottom ones) */
+    .folders-list li > a.item-content { border-radius: 21px !important; }
+    .folders-list a.on { background: rgb(120 120 128 / 0.16); }
     .page-folders .toolbar .link { gap: 8px; }
 
     /* The notes list */
