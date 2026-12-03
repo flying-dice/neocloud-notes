@@ -11,6 +11,18 @@ In NeoCloud, use **Projects → Add from releases**. Choose GitHub, keep the def
 NeoCloud build with support for [resource URIs](https://github.com/flying-dice/neoc/commit/c652650ae0ad04b4f53b92e7b239993484e1ecb4)
 and accept the declared modules when installing the first release.
 
+## Developing
+
+Install the pinned Framework7 and icon dependencies and build the packaged web assets.
+
+```sh
+npm ci
+npm run build
+python3 -I scripts/check_links.py requirements
+```
+
+The [requirements vault](requirements/index.md) includes the [OS 27 comparison](requirements/designs/003-os27-browser-alignment.md).
+
 ## Releasing
 
 Push a version tag to GitHub. GitHub Actions validates the app archive and publishes
