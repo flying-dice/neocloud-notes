@@ -15,10 +15,10 @@ local json = require("lib:json")
 local unicode = require("lib:unicode")
 
 -- Show up on the desktop (flying-dice/neocloud-apps): it owns the `registry` KV namespace and shares it with every app,
--- and this app binds it as APPS (neocloud.json). Written on every load, so a new title or icon shows at once.
+-- and this app allowlists its URI in neocloud.json. The entry updates whenever the app loads.
 do
 	local ok, problem = pcall(function()
-		require("neocloud:kv").bind("APPS"):put("notes", {
+		require("kv://apps/registry"):put("notes", {
 			title = "Notes",
 			url = "/apps/notes/",
 			icon = "square_pencil",

@@ -1,22 +1,22 @@
 # Notes, a NeoCloud app
 
-The Framework7 iPad Notes app, published as a NeoCloud release archive.
+A Framework7 notes app with folders, pinned notes and search. Notes are stored in the app's own Postgres schema.
+It registers with the [NeoCloud desktop](https://github.com/flying-dice/neocloud-apps) at `kv://apps/registry` when
+the desktop is available. It can also run on its own.
 
-- `app/` is the app: `main.luau`, `public/`, and the `neocloud.json` manifest (`name`, `version`, `description`).
-- Pushing a tag `vX.Y.Z` runs the pipeline: it stamps the version into the manifest, tars `app/` into
-  `notes-X.Y.Z.tar.gz`, uploads it to the package registry and creates a release linking it. A tag like
-  `v1.2.0-rc.1` makes a prerelease, which an auto-deploying NeoCloud app stores as a preview.
+## Install
 
-It appears on the NeoCloud desktop ([flying-dice/neocloud-apps](../neocloud-apps)) by itself: it binds the
-desktop's shared `registry` namespace (`"APPS": { "kv": "apps/registry", "optional": true }` in `app/neocloud.json`)
-and writes its entry each time it loads. On a node without the desktop the write fails quietly and the app runs as
-usual.
+In NeoCloud, use **Projects → Add from releases**. Choose GitHub, keep the default host, use app name `notes`, enter
+`flying-dice/neocloud-notes`, and set the asset pattern to `notes-*.tar.gz`. The repository is public. Use a
+NeoCloud build with support for [resource URIs](https://github.com/flying-dice/neoc/commit/c652650ae0ad04b4f53b92e7b239993484e1ecb4)
+and accept the declared modules when installing the first release.
 
-To install it on a NeoCloud node: **Connections** → add this GitLab with a token that has `read_api`, then
-**Projects → Add from releases** with `flying-dice/neocloud-notes` and the asset pattern `notes-*.tar.gz`.
+## Releasing
 
-Releasing:
+Push a version tag to GitHub. GitHub Actions validates the app archive and publishes
+`notes-<version>.tar.gz` as a release asset. A tag such as `v1.2.0-rc.1` publishes a prerelease.
 
 ```sh
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```

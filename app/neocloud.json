@@ -4,15 +4,11 @@
   "description": "An iPad-style notes app: Framework7 window, notes in the app's own Postgres schema.",
   "apis": [
     "neocloud:http",
-    "neocloud:kv",
     "neocloud:sql",
     "lib:json",
     "lib:unicode"
   ],
-  "bindings": {
-    "APPS": {
-      "kv": "apps/registry",
-      "optional": true
-    }
-  }
+  "resource_allowlist": [
+    "kv://apps/registry"
+  ]
 }
