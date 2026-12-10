@@ -1,0 +1,32 @@
+name: Notes browser acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build pinned browser assets
+        run: npm ci && npm run build:ui
+      - name: Install Playwright and browser dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/notes-browser"
+          "$RUNNER_TEMP/notes-browser/bin/python" -m pip install -r tests/browser/requirements.txt
+          "$RUNNER_TEMP/notes-browser/bin/python" -m playwright install --with-deps "${{ matrix.browser }}"
+      - name: Exercise Notes in a touch-enabled browser
+        run: |
+          "$RUNNER_TEMP/notes-browser/bin/python" tests/browser/check_notes.py --browser "${{ matrix.browser }}"
