@@ -17,7 +17,11 @@ As a person using VOS, I want my notes listed with the newest first under date h
 - With no notes, the list says how to start one.
 - A title, preview or folder name too long for its row is cut with an ellipsis on its own single line (the whole first line is in the note), a row is never taller for it, and the list never scrolls or scales sideways at any width down to 360.
 
+- The approved iPad arrangement presents the folder sidebar, grouped notes, and note editor side by side from 900 pixels, with warm selected rows in light and dark mode. At 700 through 899 pixels Folders opens as a drawer alongside the list and detail. Below 700 pixels the list and detail are separate screens with a named Back action.
+
 ## Related
+
+- [Fleet UIKit browser implementation](../designs/004-fleet-ipados.md)
 
 - Design: [Notes window](../designs/002-notes-window.md)
 - Decision: [The first line is the title](../decisions/003-the-first-line-is-the-title.md)

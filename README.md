@@ -1,6 +1,6 @@
 # Notes, a NeoCloud app
 
-A Framework7 notes app with folders, pinned notes and search. Notes are stored in the app's own Postgres schema.
+A Fleet UIKit notes app with folders, pinned notes and search. Notes are stored in the app's own Postgres schema.
 It registers with the [NeoCloud desktop](https://github.com/flying-dice/neocloud-apps) at `kv://apps/registry` when
 the desktop is available. It can also run on its own.
 
@@ -13,7 +13,7 @@ and accept the declared modules when installing the first release.
 
 ## Developing
 
-Install the pinned Framework7 and icon dependencies and build the packaged web assets.
+Use Node.js 22 to reproduce the committed Fleet UIKit module and license notices.
 
 ```sh
 npm ci
@@ -21,7 +21,7 @@ npm run build
 python3 -I scripts/check_links.py requirements
 ```
 
-The [requirements vault](requirements/index.md) includes the [OS 27 comparison](requirements/designs/003-os27-browser-alignment.md).
+Open the app with `?demo=1` to try its sample notes without an API. The [requirements vault](requirements/index.md) includes the [Fleet implementation](requirements/designs/004-fleet-ipados.md) and the earlier [OS 27 comparison](requirements/designs/003-os27-browser-alignment.md).
 
 ## Releasing
 
