@@ -36,6 +36,8 @@ Grounded in one read of the current app, done at the owner's request, and in iPa
 
 ## Designs
 
+- [Fleet UIKit browser implementation](designs/004-fleet-ipados.md)
+
 - [Approved iPhone design](designs/images/approved-os27-iphone.png) and [approved iPad design](designs/images/approved-os27-ipad.png)
 - [Framework7 browser alignment and viewport comparisons](designs/003-os27-browser-alignment.md)
 

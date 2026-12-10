@@ -1,12 +1,12 @@
 {
   "name": "Notes",
   "version": "0.0.0-dev",
-  "description": "An iPad-style notes app: Framework7 window, notes in the app's own Postgres schema.",
+  "description": "An iPad-style notes app: Fleet UIKit window, notes in the app's own Postgres schema.",
   "apis": [
     "neocloud:http",
     "neocloud:sql",
-    "lib:json",
-    "lib:unicode"
+    "@neoc/json",
+    "@neoc/unicode"
   ],
   "resource_allowlist": [
     "kv://apps/registry"

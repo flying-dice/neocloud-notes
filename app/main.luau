@@ -1,18 +1,18 @@
 --[[
-Notes: a Framework7 iPad Notes app (public/index.html) over a notes API on the app's own Postgres schema.
+Notes: a Fleet UIKit iPad Notes app (public/index.html) over a notes API on the app's own Postgres schema.
 
 From the product requirements: plain text in folders, saved as it is typed, pinned notes on top, deleted notes kept
 30 days. The window uses the private operations; agents get exactly four (list, read, create, append) and can never
 edit, pin, move or delete.
 
 Reference first: Postgres builds every response document (json_build_object / json_agg) and the handler hands the
-lib:json handle straight back, so no row ever becomes a Lua table.
+@neoc/json handle straight back, so no row ever becomes a Lua table.
 ]]
 
 local http = require("neocloud:http")
 local sql = require("neocloud:sql")
-local json = require("lib:json")
-local unicode = require("lib:unicode")
+local json = require("@neoc/json")
+local unicode = require("@neoc/unicode")
 
 -- Show up on the desktop (flying-dice/neocloud-apps): it owns the `registry` KV namespace and shares it with every app,
 -- and this app allowlists its URI in neocloud.json. The entry updates whenever the app loads.
