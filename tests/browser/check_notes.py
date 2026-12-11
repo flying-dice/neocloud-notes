@@ -111,6 +111,68 @@ class BrowserChecks(unittest.TestCase):
                                         f"Fleet UIKit component {tag} did not register")
                         self.assertGreater(self.page.locator(tag).count(), 0)
 
+    def test_reference_layout_and_toolbar_geometry(self):
+        self.board.use_approved_layout()
+        self.page.clock.set_fixed_time(NOW.replace(hour=9, minute=41))
+        for label, width, height in (
+            ("desktop", 1280, 900), ("ipad", 1032, 1352),
+            ("tablet", 834, 1210), ("landscape", 874, 402), ("iphone", 402, 815),
+        ):
+            for theme in ("light", "dark"):
+                with self.subTest(width=width, theme=theme):
+                    self.page.set_viewport_size(dict(width=width, height=height))
+                    self.page.emulate_media(color_scheme=theme)
+                    self.page.goto(self.url)
+                    note = self.page.get_by_test_id("notes-note-1")
+                    expect(note).to_be_visible()
+                    expect(self.page.get_by_test_id("notes-search")).to_be_visible()
+                    if width >= 700:
+                        expect(self.textbox("Note title")).to_have_value("Launch demo notes")
+                    if width >= 900:
+                        sidebar = self.page.get_by_test_id("notes-folders").bounding_box()
+                        notes = self.page.get_by_test_id("notes-list").bounding_box()
+                        detail = self.page.get_by_test_id("notes-detail").bounding_box()
+                        self.assertAlmostEqual(sidebar["width"], 225, delta=1)
+                        self.assertAlmostEqual(notes["width"], 320, delta=1)
+                        self.assertAlmostEqual(detail["x"], 545, delta=1)
+                        toolbar_ids = ("notes-compose", "notes-actions")
+                    else:
+                        if width < 700:
+                            expect(self.page.get_by_test_id("notes-detail")).to_be_hidden()
+                        toolbar_ids = ("notes-compose", "notes-folders-open")
+                    for test_id in toolbar_ids:
+                        control = self.page.get_by_test_id(test_id)
+                        target = control.bounding_box()
+                        glyph = control.locator('[part="image"]').bounding_box()
+                        self.assertGreaterEqual(target["width"], 44)
+                        self.assertGreaterEqual(target["height"], 44)
+                        for axis, side in (("x", "width"), ("y", "height")):
+                            self.assertAlmostEqual(
+                                target[axis] + target[side] / 2,
+                                glyph[axis] + glyph[side] / 2,
+                                delta=2,
+                            )
+                    self.capture(f"reference-{label}-{theme}")
+
+    def test_rotating_preserves_note_and_folder_navigation(self):
+        self.open("phone")
+        self.page.get_by_test_id("notes-note-2").tap()
+        title = self.textbox("Note title")
+        expect(title).to_have_value("Project brief")
+        for width, height in ((699, 815), (700, 815), (874, 402), (899, 800), (900, 800)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size(dict(width=width, height=height))
+                expect(title).to_have_value("Project brief")
+                self.assertEqual(self.page.get_by_test_id("notes-list").is_visible(), width >= 700)
+                self.assertEqual(self.page.get_by_test_id("notes-folders").is_visible(), width >= 900)
+                self.assert_no_overflow()
+        self.page.set_viewport_size(dict(width=834, height=1210))
+        self.page.get_by_test_id("notes-folders-open").tap()
+        expect(self.page.get_by_test_id("notes-folders-scrim")).to_be_visible()
+        self.page.get_by_test_id("notes-folder-2").tap()
+        expect(self.page.get_by_test_id("notes-folders")).to_be_hidden()
+        expect(self.page.get_by_test_id("notes-note-2")).to_be_visible()
+
     def test_compact_search_across_folders_and_back(self):
         self.open("minimum")
         self.tap("Show Folders")

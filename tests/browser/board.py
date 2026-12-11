@@ -29,6 +29,28 @@ class Board:
         self.held_text = None
         self.release_save = Event()
 
+    def use_approved_layout(self):
+        self.folders = {1: "Work", 2: "Personal", 3: "Home"}
+        rows = [
+            (1, "09:12", 0, "Launch demo notes\nThe first demo is about making a note in seconds. "
+             "Keep the example simple enough to follow from the back of the room.\n\n"
+             "Start with a blank note. Write a couple of lines, then pin the note and switch folders. "
+             "Return to All Notes to check that it is still at the top.\n\n"
+             "Bring the tablet stand and a spare USB-C cable."),
+            (1, "08:40", 0, "Studio access\nThe side entrance opens at eight."),
+            (2, "08:18", 0, "Saturday market\nOats, figs and a small bunch of flowers."),
+            (2, "11:00", 1, "Reading list\nStart with The Art of Noticing."),
+            (3, "10:00", 1, "Table measurements\nThe opening is 112 cm across."),
+            (3, "14:00", 2, "Gift ideas\nThe blue ceramic bowl from the craft market."),
+        ]
+        self.notes = {}
+        for number, (folder, time, days, text) in enumerate(rows, 1):
+            hour, minute = map(int, time.split(":"))
+            note = self.note(number, folder, text, pinned=number == 1)
+            note["edited"] = int(NOW.replace(hour=hour, minute=minute).timestamp() * 1000) - days * 86_400_000
+            self.notes[number] = note
+        self.notes[7] = self.note(7, 1, "Archived note", deleted=STAMP)
+
     @staticmethod
     def note(note_id, folder, text, *, days=0, pinned=False, deleted=None):
         return dict(id=note_id, folder=folder, text=text, pinned=pinned,

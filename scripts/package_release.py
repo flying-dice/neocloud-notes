@@ -29,7 +29,7 @@ def main():
         parser.error("the app entry must be a file under app/")
     required = ["index.html"]
     if args.app == "notes":
-        required.extend(["notes.js", "notes.css", "uikit.js", "uikit-notices.txt"])
+        required.extend(["notes.js", "notes.css", "uikit.css", "uikit.js", "uikit-notices.txt"])
     for asset in required:
         path = source / "public" / asset
         if not path.is_file():

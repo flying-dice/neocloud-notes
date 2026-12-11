@@ -152,7 +152,7 @@ function visible() {
 const placeTitle = () => (S().loc.kind === "all" ? "All Notes" : S().loc.kind === "deleted" ? "Recently Deleted" : folderName(S().loc.id));
 const canDeleteFolder = () => S().loc.kind === "folder" && firstFolder() && S().loc.id !== firstFolder().id;
 const shown = () => (E.draft !== null ? E.draft : E.note ? E.note.text : "");
-const wide = () => innerWidth >= 700;
+const wide = () => medium.matches;
 // Anything that changes what's open runs one at a time, so a quick second tap can't interleave with the first.
 let queue = Promise.resolve();
 const serial = (fn) => (...args) => (queue = queue.then(() => fn(...args)).catch((e) => console.error(e)));
@@ -204,7 +204,6 @@ const show = serial(async (loc) => {
   closeFolders();
   if (hadNote) showEmptyDetail();
   if (!wide()) one("#list-title").focus();
-  const search = document.querySelector(".page-master input[type=search]"); if (search) search.value = "";
 });
 function showEmptyDetail() {
   showPane("list");
@@ -406,7 +405,7 @@ async function runSearch() {
 const one = (selector) => document.querySelector(selector);
 const workspace = one("#workspace");
 const sheet = one("#sheet");
-const search = one('input[type="search"]');
+const search = one(".searchbar");
 const medium = matchMedia("(min-width: 700px)");
 const docked = matchMedia("(min-width: 900px)");
 let foldersOpen = false;
@@ -428,16 +427,18 @@ function toggleFolders() {
   if (docked.matches) foldersHidden = !foldersHidden;
   else foldersOpen = !foldersOpen;
   updateLayout();
-  one(workspace.classList.contains("folders-visible") ? "#folders-title" : ".show-folders").focus();
+  one(workspace.classList.contains("show-primary") ? "#folders-title" : ".show-folders").focus();
 }
 
 function updateLayout() {
   const visible = docked.matches ? !foldersHidden : foldersOpen;
-  workspace.classList.toggle("folders-visible", visible);
+  workspace.classList.toggle("show-primary", visible);
+  workspace.classList.toggle("ui-workspace--hide-primary", foldersHidden);
+  workspace.classList.toggle("show-detail", workspace.dataset.pane === "note");
   one(".page-folders").inert = !visible;
   one(".page-master").inert = (!docked.matches && visible) || (!wide() && workspace.dataset.pane === "note");
   one(".page-detail").inert = (!docked.matches && visible) || (!wide() && workspace.dataset.pane !== "note");
-  one(".scrim").hidden = docked.matches || !visible;
+  one(".ui-workspace-scrim").hidden = docked.matches || !visible;
   one(".show-folders").setAttribute("aria-expanded", String(visible));
 }
 
@@ -466,7 +467,8 @@ function renderFolders() {
   const row = (glyph, title, loc) => {
     const count = countOf(loc);
     const active = same(S().loc, loc);
-    return '<button class="folder-row" data-action="place" data-kind="' + loc.kind + '" data-id="' + (loc.id ?? "") +
+    return '<button class="ui-list-row ui-list-row--sidebar folder-row" data-action="place" data-testid="notes-folder-' +
+      (loc.id ?? loc.kind) + '" data-kind="' + loc.kind + '" data-id="' + (loc.id ?? "") +
       '" aria-label="' + safe(title) + ', ' + count + ' note' + (count === 1 ? "" : "s") + '"' +
       (active ? ' aria-current="true"' : '') + '>' + icon(glyph) + '<span>' + safe(title) + '</span><small>' + count + '</small></button>';
   };
@@ -483,8 +485,8 @@ function renderList() {
   const crossFolder = state.loc.kind === "all" || searching();
   one("#list-title").textContent = placeTitle();
   one(".back").setAttribute("aria-label", "Back to " + placeTitle());
-  one(".searchbar").hidden = deleted || state.loadFailed;
-  if (search.value !== state.query) search.value = state.query;
+  search.hidden = deleted || state.loadFailed;
+  if (search.text !== state.query) search.text = state.query;
   one('[data-action="delete-folder"]').hidden = state.loadFailed || !canDeleteFolder();
   one(".notes-toolbar").hidden = state.loadFailed;
   one(".compose").hidden = deleted;
@@ -494,7 +496,7 @@ function renderList() {
     const time = rowTime(n.edited);
     const folder = crossFolder ? folderName(n.folder) : "";
     const label = [n.title, time, n.preview, folder && "in " + folder, n.pinned && "pinned"].filter(Boolean).join(", ");
-    return '<button class="note-row" data-action="choose" data-id="' + n.id + '" aria-label="' + safe(label) + '"' +
+    return '<button class="note-row" data-action="choose" data-testid="notes-note-' + n.id + '" data-id="' + n.id + '" aria-label="' + safe(label) + '"' +
       (n.id === state.selected ? ' aria-current="true"' : '') + '><span class="row-title">' +
       '<span>' + safe(n.title) + '</span>' + (n.pinned ? icon("pin.fill", 14) : "") + '</span><span class="row-preview">' +
       safe(n.preview) + '</span><span class="row-meta"><time>' + safe(time) + '</time>' +
@@ -582,7 +584,7 @@ function closeSheet() {
 }
 
 function openSheet(content, style = "") {
-  sheet.className = style;
+  sheet.className = style ? "ui-sheet " + style : "ui-sheet";
   sheet.innerHTML = content;
   if (!sheet.open) sheet.showModal();
   sheet.querySelector("input, [data-action='cancel']")?.focus();
@@ -769,8 +771,8 @@ sheet.addEventListener("submit", (event) => {
   event.preventDefault();
   addFolderOnce();
 });
-search.addEventListener("input", () => {
-  patch({ query: search.value });
+search.addEventListener("editingChanged", (event) => {
+  patch({ query: event.detail.text });
   clearTimeout(E.searchTimer);
   E.searchTimer = setTimeout(runSearch, 200);
 });
@@ -802,7 +804,7 @@ async function applyKeys(script) {
       await show(folder ? { kind: "folder", id: folder.id } : { kind: value === "deleted" ? "deleted" : "all" });
     } else if (key === "select") await choose(Number(value));
     else if ((key === "col" && value === "sidebar") || key === "sidebar") { foldersOpen = true; updateLayout(); }
-    else if (key === "search") { patch({ query: value, searchIds: await data.search(value) }); search.scrollLeft = search.scrollWidth; }
+    else if (key === "search") { patch({ query: value, searchIds: await data.search(value) }); }
     else if (key === "newnote") await newNote();
     else if (key === "failed" && E.note) {
       E.draft = shown() + "\nAnd one more line I was typing";
