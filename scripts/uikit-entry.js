@@ -17,8 +17,6 @@ const icons = {
   'square.and.pencil': 'note-pencil', 'pin.fill': 'push-pin', 'sidebar.left': 'sidebar',
   'doc.plaintext': 'squares-four', 'trash': 'trash', 'tray': 'tray', 'exclamationmark.triangle': 'warning',
 };
-UIImage.registerSymbols(Object.fromEntries(Object.entries(icons).map(([name, file]) => {
-  const source = files['../node_modules/@phosphor-icons/core/assets/regular/' + file + '.svg'];
-  const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
-  return [name, { viewBox: svg.getAttribute('viewBox'), svg: '<g fill="currentColor">' + svg.innerHTML + '</g>' }];
-})));
+UIImage.registerBundledSvgSymbols(Object.fromEntries(
+  Object.entries(icons).map(([name, file]) => [name, files['../node_modules/@phosphor-icons/core/assets/regular/' + file + '.svg']]),
+));
