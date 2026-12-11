@@ -1,4 +1,4 @@
-import "./uikit.js";
+import { observeWorkspaceBreakpointFocus } from "./uikit.js";
 
 const params = new URLSearchParams(location.search);
 const demo = params.has("demo");
@@ -787,7 +787,16 @@ function resizeLayout() {
   closeFolders();
   sizeTitle();
 }
-for (const breakpoint of [medium, docked]) breakpoint.addEventListener("change", resizeLayout);
+observeWorkspaceBreakpointFocus(workspace, {
+  breakpoints: [medium, docked],
+  onChange: resizeLayout,
+  fallback(previousFocus) {
+    if (previousFocus.matches(".ui-workspace-detail-back")) return one("#detail-title");
+    if (docked.matches && !foldersHidden) return one("#folders-title");
+    if (!medium.matches && workspace.dataset.pane === "note") return one("#detail-title");
+    return one(".show-folders");
+  },
+});
 
 async function applyKeys(script) {
   for (const token of script.split(",").filter(Boolean)) {

@@ -108,6 +108,36 @@ class BrowserChecks(unittest.TestCase):
                 self.assertTrue(required <= set(paths), paths)
                 self.assertTrue(all(path.startswith(mount) for path in paths), paths)
 
+    def test_keyboard_focus_follows_folders_across_breakpoint(self):
+        self.open("ipad-11")
+        expect(self.page.get_by_test_id("notes-note-2")).to_be_visible()
+        opener = self.page.get_by_test_id("notes-folders-open")
+        close = self.page.get_by_test_id("notes-folders-close")
+        heading = self.page.get_by_test_id("notes-folders").get_by_role("heading", name="Folders", exact=True)
+
+        opener.press("Enter")
+        expect(heading).to_be_focused()
+        close.press("Enter")
+        expect(opener).to_be_focused()
+
+        width, height = DEVICES["ipad-13"]
+        self.page.set_viewport_size(dict(width=width, height=height))
+        expect(heading).to_be_focused()
+        width, height = DEVICES["ipad-11"]
+        self.page.set_viewport_size(dict(width=width, height=height))
+        expect(opener).to_be_focused()
+
+        detail = self.page.get_by_test_id("notes-detail").get_by_role("heading", level=2)
+        back = self.page.get_by_test_id("notes-back")
+        for destination in ("ipad-11", "ipad-13"):
+            self.open("phone")
+            self.row("Project brief").press("Enter")
+            expect(detail).to_be_focused()
+            back.focus()
+            width, height = DEVICES[destination]
+            self.page.set_viewport_size(dict(width=width, height=height))
+            expect(detail).to_be_focused()
+
     def test_fleet_adaptive_panes_and_appearances(self):
         for device in DEVICES:
             for theme in ("light", "dark"):
