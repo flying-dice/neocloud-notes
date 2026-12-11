@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./uikit.css">
-  <link rel="stylesheet" href="./notes.css">
+  <link rel="stylesheet" id="uikit-styles">
+  <link rel="stylesheet" id="app-styles">
   <title>Notes</title>
+  <script>
+    if (/^\/apps\/[^/]+$/.test(location.pathname)) {
+      history.replaceState(null, "", location.pathname + "/" + location.search + location.hash);
+    }
+    document.querySelector("#uikit-styles").href = "./uikit.css";
+    document.querySelector("#app-styles").href = "./notes.css";
+  </script>
 </head>
 <body>
   <ui-window draws-system-chrome="false" tint-color="var(--accent)">
@@ -66,6 +73,6 @@
     </main>
     <dialog id="sheet" class="ui-sheet" aria-labelledby="sheet-title"></dialog>
   </ui-window>
-  <script type="module" src="./notes.js"></script>
+  <script>import("./notes.js");</script>
 </body>
 </html>

@@ -83,6 +83,31 @@ class BrowserChecks(unittest.TestCase):
             self.page.screenshot(path=options.screenshots / f"{options.browser}-{name}.png",
                                  animations="disabled")
 
+    def test_mount_entry_paths_preserve_query_and_fragment(self):
+        mount = urlsplit(self.url).path
+        paths = []
+
+        def track(request):
+            if request.resource_type in ("stylesheet", "script", "fetch"):
+                paths.append(urlsplit(request.url).path)
+
+        self.page.on("request", track)
+        required = {mount + name for name in ("notes.css", "uikit.css", "notes.js", "uikit.js", "api/board")}
+        entries = (("alias", self.url.rstrip("/"), self.url), ("canonical", self.url, self.url),
+                   ("file", self.url + "index.html", self.url + "index.html"))
+        for name, address, expected in entries:
+            with self.subTest(address=address):
+                suffix = f"?review={name}#notes"
+                paths.clear()
+                response = self.page.goto(address + suffix, wait_until="commit")
+                self.assertIsNotNone(response)
+                self.assertEqual(response.status, 200)
+                self.assertIsNone(response.request.redirected_from)
+                expect(self.page).to_have_url(expected + suffix)
+                expect(self.page.get_by_test_id("notes-note-2")).to_be_visible()
+                self.assertTrue(required <= set(paths), paths)
+                self.assertTrue(all(path.startswith(mount) for path in paths), paths)
+
     def test_fleet_adaptive_panes_and_appearances(self):
         for device in DEVICES:
             for theme in ("light", "dark"):
@@ -198,8 +223,12 @@ class BrowserChecks(unittest.TestCase):
             with self.subTest(width=width):
                 self.page.set_viewport_size(dict(width=width, height=height))
                 expect(title).to_have_value("Project brief")
-                self.assertEqual(self.page.get_by_test_id("notes-list").is_visible(), width >= 700)
-                self.assertEqual(self.page.get_by_test_id("notes-folders").is_visible(), width >= 900)
+                for test_id, minimum in (("notes-list", 700), ("notes-folders", 900)):
+                    pane = expect(self.page.get_by_test_id(test_id))
+                    if width >= minimum:
+                        pane.to_be_visible()
+                    else:
+                        pane.to_be_hidden()
                 self.assert_no_overflow()
         self.page.set_viewport_size(dict(width=834, height=1210))
         self.page.get_by_test_id("notes-folders-open").tap()

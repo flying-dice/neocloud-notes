@@ -9,6 +9,7 @@ from threading import Event, Thread
 from urllib.parse import parse_qs, urlsplit
 
 
+MOUNT = "/apps/notes"
 NOW = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
 STAMP = int(NOW.timestamp() * 1000)
 LONG_TITLE = "QuarterlyRoadmap" * 20
@@ -64,7 +65,7 @@ class Board:
         return row
 
     def reply(self, method, url, data):
-        path = url.path.removeprefix("/apps/notes/api/").split("/")
+        path = url.path.removeprefix(f"{MOUNT}/api/").split("/")
         if path == ["board"] and method == "GET":
             if self.refuse_load:
                 return 503, {"error": "Notes couldn't be reached."}
@@ -125,14 +126,17 @@ class Board:
 def serve(public_dir, board):
     class Handler(SimpleHTTPRequestHandler):
         def translate_path(self, path):
-            return super().translate_path(path.removeprefix("/apps/notes"))
+            return super().translate_path(path.removeprefix(MOUNT))
 
         def log_message(self, *_):
             pass
 
         def dispatch(self):
             url = urlsplit(self.path)
-            if self.command == "GET" and not url.path.startswith("/apps/notes/api/"):
+            if self.command == "GET" and not url.path.startswith(f"{MOUNT}/api/"):
+                if url.path == MOUNT:
+                    # The node serves the alias directly without a redirect.
+                    self.path = f"{MOUNT}/index.html"
                 return super().do_GET()
             size = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(size)) if size else {}
@@ -150,7 +154,7 @@ def serve(public_dir, board):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            yield f"http://127.0.0.1:{server.server_port}/apps/notes/"
+            yield f"http://127.0.0.1:{server.server_port}{MOUNT}/"
         finally:
             server.shutdown()
             thread.join()

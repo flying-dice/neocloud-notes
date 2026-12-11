@@ -2,9 +2,6 @@ import "./uikit.js";
 
 const params = new URLSearchParams(location.search);
 const demo = params.has("demo");
-if (!location.pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(location.pathname)) {
-  history.replaceState(null, "", location.pathname + "/" + location.search);
-}
 
 // ======== rules (the same as the API's, so a limit holds whoever changes a note) ========
 const LIMIT = { body: 20000, folder: 60, title: 120, keepDays: 30 };
