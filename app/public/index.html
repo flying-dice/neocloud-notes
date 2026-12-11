@@ -29,9 +29,9 @@
         <ui-search-text-field class="searchbar" appearance="capsule" placeholder="Search all notes"
           accessibility-label="Search notes" autocapitalization-type="none" autocorrection-type="no"
           data-testid="notes-search"></ui-search-text-field>
-        <div id="note-rows" class="ui-workspace-scroll"></div>
-        <footer class="bar notes-toolbar">
-          <span class="notes-count"></span>
+        <div id="note-rows" class="ui-workspace-scroll" data-testid="notes-scroll"></div>
+        <footer class="bar notes-toolbar" data-testid="notes-toolbar">
+          <span class="notes-count" data-testid="notes-count"></span>
           <ui-button class="ui-toolbar-icon ui-toolbar-icon--glass trailing compose" data-testid="notes-compose" configuration="plain" image="square.and.pencil" aria-label="New Note" data-action="compose"></ui-button>
         </footer>
       </section>

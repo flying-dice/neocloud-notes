@@ -49,10 +49,7 @@ ui-button { min-block-size: 44px; min-inline-size: 44px; color: var(--accent); -
   box-shadow: 0 1px 4px rgb(0 0 0 / 6%);
 }
 .danger { color: var(--danger); --ui-tint: var(--danger) !important; }
-.ui-workspace-pane > footer {
-  position: absolute; inset: auto 0 14px; pointer-events: none;
-}
-.ui-workspace-pane > footer > * { pointer-events: auto; }
+.ui-workspace-pane > footer { margin-block-end: 14px; }
 .notes-toolbar { justify-content: flex-start; padding-inline: 9px; }
 .notes-toolbar .compose { inset-inline-end: 9px; }
 .notes-count {
@@ -61,13 +58,12 @@ ui-button { min-block-size: 44px; min-inline-size: 44px; color: var(--accent); -
   box-shadow: 0 1px 4px rgb(0 0 0 / 6%); backdrop-filter: blur(12px);
   font-size: 13px; color: var(--muted);
 }
-#folder-rows, #note-rows { padding-block-end: 86px; }
 .hide-folders { position: absolute; inset-inline-end: 12px; }
 
 :is(.bar h1, .bar h2, .folder-row span, .row-title > span, .row-preview, .row-meta > span) {
   display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-#folder-rows, #note-rows { padding-inline: 16px; }
+#folder-rows, #note-rows { padding-inline: 16px; padding-block-end: 4px; }
 #folder-rows h3, #note-rows h3 { margin: 27px 20px 10px; color: var(--muted); font-size: 16px; font-weight: 550; }
 #folder-rows h3 { margin-inline: 20px 0; }
 #folder-rows > h3:first-child { margin-block-start: 15px; }
@@ -141,7 +137,11 @@ input[aria-invalid="true"] { color: var(--danger); }
   :is(.page-master, .page-detail) > header.bar { block-size: 62px; }
 }
 @media (width < 700px) {
-  .ui-workspace-pane > footer { inset-block-end: 24px; }
+  .ui-workspace-pane > footer {
+    position: absolute; inset: auto 0 24px; margin-block-end: 0; pointer-events: none;
+  }
+  .ui-workspace-pane > footer > * { pointer-events: auto; }
+  #folder-rows, #note-rows { padding-block-end: 86px; }
   .notes-toolbar { padding-inline: 27px; }
   .notes-toolbar .compose { inset-inline-end: 31px; }
   .bar .show-folders { inset-inline-start: 16px; }

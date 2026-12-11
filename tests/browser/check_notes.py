@@ -154,6 +154,41 @@ class BrowserChecks(unittest.TestCase):
                             )
                     self.capture(f"reference-{label}-{theme}")
 
+    def test_short_desktop_list_scrolls_above_footer(self):
+        self.board.use_approved_layout()
+        self.page.clock.set_fixed_time(NOW.replace(hour=9, minute=41))
+        for height in (900, 640):
+            for theme in ("light", "dark"):
+                with self.subTest(height=height, theme=theme):
+                    self.page.set_viewport_size(dict(width=1280, height=height))
+                    self.page.emulate_media(color_scheme=theme)
+                    self.page.goto(self.url)
+                    expect(self.page.get_by_test_id("notes-note-1")).to_have_attribute("aria-current", "true")
+
+                    scroller = self.page.get_by_test_id("notes-scroll")
+                    footer = self.page.get_by_test_id("notes-toolbar")
+                    count = self.page.get_by_test_id("notes-count")
+                    last = self.page.get_by_test_id("notes-note-6")
+                    expect(count).to_have_text("6 Notes")
+
+                    scroll_box = scroller.bounding_box()
+                    scroll_bottom = scroll_box["y"] + scroll_box["height"]
+                    footer_box = footer.bounding_box()
+                    self.assertLessEqual(scroll_bottom, footer_box["y"])
+                    self.assertLessEqual(scroll_bottom, count.bounding_box()["y"])
+
+                    last.scroll_into_view_if_needed()
+                    self.assertGreater(scroller.evaluate("list => list.scrollTop"), 0)
+                    last_box = last.bounding_box()
+                    self.assertGreaterEqual(last_box["y"], scroll_box["y"])
+                    self.assertLessEqual(last_box["y"] + last_box["height"], scroll_bottom + 1)
+                    self.assertEqual(footer.bounding_box(), footer_box)
+                    self.capture(f"desktop-{height}-{theme}-list-end")
+
+                    last.tap()
+                    expect(last).to_have_attribute("aria-current", "true")
+                    self.assert_no_overflow()
+
     def test_rotating_preserves_note_and_folder_navigation(self):
         self.open("phone")
         self.page.get_by_test_id("notes-note-2").tap()
