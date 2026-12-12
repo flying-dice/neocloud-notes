@@ -29,7 +29,13 @@ def main():
         parser.error("the app entry must be a file under app/")
     required = ["index.html"]
     if args.app == "notes":
-        required.extend(["notes.js", "notes.css", "uikit.css", "uikit.js", "uikit-notices.txt"])
+        # The Vite build (npm run build): the page, its hashed module and stylesheet, and the licence notices.
+        required.append("notices.txt")
+        for kind in ("js", "css"):
+            built = sorted(path.name for path in (source / "public" / "assets").glob("*." + kind))
+            if len(built) != 1:
+                parser.error(f"expected one built public/assets/*.{kind}; run npm run build")
+            required.append("assets/" + built[0])
     for asset in required:
         path = source / "public" / asset
         if not path.is_file():

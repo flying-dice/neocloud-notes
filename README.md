@@ -13,7 +13,9 @@ and accept the declared modules when installing the first release.
 
 ## Developing
 
-Use Node.js 22 to reproduce the committed Fleet UIKit module and license notices.
+Notes is a Svelte and Vite app on the shared Fleet UI Kit (`uikit-lit`). Use Node.js 22. `npm run build` builds the
+kit and writes the window to `app/public` (git-ignored): `index.html`, `assets/` and the licence `notices.txt`.
+`npm run dev` serves it with hot reload; set `NOTES_API_ORIGIN` to a running node to use its API.
 
 ```sh
 npm ci

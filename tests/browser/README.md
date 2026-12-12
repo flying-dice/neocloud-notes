@@ -1,6 +1,6 @@
 # Notes browser acceptance
 
-The suite loads the built Notes app at /apps/notes/ in a clean, touch-enabled
+The suite loads the built Notes app (the Svelte and Vite build in app/public) at /apps/notes/ in a clean, touch-enabled
 Chromium or WebKit context. It checks the Fleet UIKit components, grouped notes,
 pane navigation in light and dark, compact cross-folder search, autosave,
 long content, pinning, moving, deletion and recovery, and failed saves and loads.
@@ -10,7 +10,7 @@ are outside this browser suite.
 
 ```sh
 npm ci
-npm run build:ui
+npm run build
 python -m pip install -r tests/browser/requirements.txt
 python -m playwright install chromium webkit
 python tests/browser/check_notes.py --browser chromium

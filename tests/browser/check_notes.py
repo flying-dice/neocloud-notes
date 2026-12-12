@@ -92,7 +92,7 @@ class BrowserChecks(unittest.TestCase):
                 paths.append(urlsplit(request.url).path)
 
         self.page.on("request", track)
-        required = {mount + name for name in ("notes.css", "uikit.css", "notes.js", "uikit.js", "api/board")}
+        required = {mount + "api/board"}
         entries = (("alias", self.url.rstrip("/"), self.url), ("canonical", self.url, self.url),
                    ("file", self.url + "index.html", self.url + "index.html"))
         for name, address, expected in entries:
@@ -106,6 +106,9 @@ class BrowserChecks(unittest.TestCase):
                 expect(self.page).to_have_url(expected + suffix)
                 expect(self.page.get_by_test_id("notes-note-2")).to_be_visible()
                 self.assertTrue(required <= set(paths), paths)
+                for kind in ("js", "css"):
+                    self.assertTrue(any(re.fullmatch(re.escape(mount) + r"assets/[^/]+\." + kind, path)
+                                        for path in paths), paths)
                 self.assertTrue(all(path.startswith(mount) for path in paths), paths)
 
     def test_keyboard_focus_follows_folders_across_breakpoint(self):
@@ -161,7 +164,7 @@ class BrowserChecks(unittest.TestCase):
                         expect(self.visible_control(re.compile("^Back to"), exact=False)).to_be_visible()
                     self.assert_no_overflow()
                     self.capture(f"{device}-{theme}-detail")
-                    for tag in ("ui-window", "ui-button", "ui-image-view"):
+                    for tag in ("ui-window", "ui-search-text-field", "ui-image-view"):
                         self.assertTrue(self.page.evaluate("tag => !!customElements.get(tag)", tag),
                                         f"Fleet UIKit component {tag} did not register")
                         self.assertGreater(self.page.locator(tag).count(), 0)
@@ -184,12 +187,17 @@ class BrowserChecks(unittest.TestCase):
                     if width >= 700:
                         expect(self.textbox("Note title")).to_have_value("Launch demo notes")
                     if width >= 900:
+                        # The card's 225 and 320 at 1032, scaled with the window up to the kit's 280 and 340.
+                        primary, middle = min(max(196, width * 0.218), 280), min(max(280, width * 0.3101), 340)
                         sidebar = self.page.get_by_test_id("notes-folders").bounding_box()
                         notes = self.page.get_by_test_id("notes-list").bounding_box()
                         detail = self.page.get_by_test_id("notes-detail").bounding_box()
-                        self.assertAlmostEqual(sidebar["width"], 225, delta=1)
-                        self.assertAlmostEqual(notes["width"], 320, delta=1)
-                        self.assertAlmostEqual(detail["x"], 545, delta=1)
+                        self.assertAlmostEqual(sidebar["width"], primary, delta=1)
+                        self.assertAlmostEqual(notes["width"], middle, delta=1)
+                        self.assertAlmostEqual(detail["x"], primary + middle, delta=1)
+                        if width == 1032:
+                            self.assertAlmostEqual(sidebar["width"], 225, delta=1)
+                            self.assertAlmostEqual(detail["x"], 545, delta=1)
                         toolbar_ids = ("notes-compose", "notes-actions")
                     else:
                         if width < 700:
@@ -198,7 +206,7 @@ class BrowserChecks(unittest.TestCase):
                     for test_id in toolbar_ids:
                         control = self.page.get_by_test_id(test_id)
                         target = control.bounding_box()
-                        glyph = control.locator('[part="image"]').bounding_box()
+                        glyph = control.locator("ui-image-view").bounding_box()
                         self.assertGreaterEqual(target["width"], 44)
                         self.assertGreaterEqual(target["height"], 44)
                         for axis, side in (("x", "width"), ("y", "height")):
@@ -208,6 +216,29 @@ class BrowserChecks(unittest.TestCase):
                                 delta=2,
                             )
                     self.capture(f"reference-{label}-{theme}")
+
+    def test_phone_list_scrolls_above_floating_footer(self):
+        self.board.use_approved_layout()
+        self.page.clock.set_fixed_time(NOW.replace(hour=9, minute=41))
+        for width, height in ((402, 815), (360, 420)):
+            for theme in ("light", "dark"):
+                with self.subTest(width=width, height=height, theme=theme):
+                    self.page.set_viewport_size(dict(width=width, height=height))
+                    self.page.emulate_media(color_scheme=theme)
+                    self.page.goto(self.url)
+                    scroller = self.page.get_by_test_id("notes-scroll")
+                    last = self.page.get_by_test_id("notes-note-6")
+                    expect(last).to_be_visible()
+                    scroller.evaluate("list => { list.scrollTop = list.scrollHeight; }")
+                    self.page.wait_for_function("() => new Promise(requestAnimationFrame).then(() => true)")
+                    last_box = last.bounding_box()
+                    for test_id in ("notes-count", "notes-compose"):
+                        self.assertLessEqual(last_box["y"] + last_box["height"],
+                                             self.page.get_by_test_id(test_id).bounding_box()["y"] + 0.5, test_id)
+                    self.capture(f"phone-{width}-{theme}-list-end")
+                    last.tap()
+                    expect(self.textbox("Note title")).to_have_value("Gift ideas")
+                    self.assert_no_overflow()
 
     def test_short_desktop_list_scrolls_above_footer(self):
         self.board.use_approved_layout()
@@ -233,7 +264,11 @@ class BrowserChecks(unittest.TestCase):
                     self.assertLessEqual(scroll_bottom, count.bounding_box()["y"])
 
                     last.scroll_into_view_if_needed()
-                    self.assertGreater(scroller.evaluate("list => list.scrollTop"), 0)
+                    # At 640 the six notes overflow the list, which scrolls the last one into view.
+                    overflows = scroller.evaluate("list => list.scrollHeight > list.clientHeight")
+                    if height == 640:
+                        self.assertTrue(overflows)
+                        self.assertGreater(scroller.evaluate("list => list.scrollTop"), 0)
                     last_box = last.bounding_box()
                     self.assertGreaterEqual(last_box["y"], scroll_box["y"])
                     self.assertLessEqual(last_box["y"] + last_box["height"], scroll_bottom + 1)
@@ -295,7 +330,7 @@ class BrowserChecks(unittest.TestCase):
 
     def test_compose_autosaves_and_survives_reload(self):
         self.open("minimum")
-        self.page.locator(".page-master").get_by_label("New Note", exact=True).tap()
+        self.page.get_by_test_id("notes-compose").tap()
         title = self.textbox("Note title")
         expect(title).to_be_focused()
         title.fill("Captured thought")
