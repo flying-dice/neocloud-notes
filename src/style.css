@@ -12,7 +12,8 @@
   --ui-section-header-inset: 20px;
 }
 
-/* The iPad card's 60 pt bars; the phone keeps the kit's 52 */
+/* iPad and desktop: the card's bars are 60 tall, 4 more than the Kit's 56, so the folders, search and notes start 4 lower
+   (their contents stay centred 30.5 down) */
 @media (width >= 700px) {
   .ui-workspace { --ui-title-bar-height: 60px; }
 }
@@ -20,7 +21,8 @@
 /* Folders: Library and My Folders 16 in, 30 apart (My Folders' title at 244, its rows from 290); 52 pt rows in body
    text with caption-size counts in a light grey, separated from the name to 19 short of the edge */
 .folders {
-  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 30px; padding: 13px 16px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 30px;
+  --ui-sidebar-padding: 13px 16px 16px;
   --ui-list-sidebar-row-min-height: 52px;
   --ui-list-sidebar-row-padding: 7px 20px;
   --ui-list-sidebar-font-size: 17px;
@@ -33,10 +35,9 @@
 /* The panes' feet (New Folder centred, the note count and New Note at the list's corners), 12 in and 14 up */
 .ui-workspace { --ui-workspace-pane-foot-padding: 8px 12px 14px; }
 
-/* List: search, the date groups and their islands 16 in, the groups 28 apart, each heading 11 over its island; 102 pt
+/* List: search (the Kit's list header), the date groups and their islands 16 in, the groups 28 apart, each heading 11 over its island; 102 pt
    rows, 19 x 20 in, with a one-line preview (the prototype's lineLimit 1) and the time 10 before the folder, 18 from its
    glyph; separated from 102 to 20 short of the island's edge */
-.search { display: flex; margin: 0 16px 8px; }
 .notes {
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 28px; padding: 14px 16px 24px;
   --ui-section-gap: 11px;

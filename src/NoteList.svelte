@@ -47,9 +47,11 @@
     {/if}
   </header>
   {#if !deleted && !app.loadFailed}
-    <ui-search-text-field class="search" appearance="capsule" placeholder="Search all notes" accessibility-label="Search notes"
-      autocapitalization-type="none" autocorrection-type="no" text={app.query} data-testid="notes-search"
-      oneditingChanged={event => search(event.detail.text)}></ui-search-text-field>
+    <div class="ui-list-header">
+      <ui-search-text-field appearance="capsule" placeholder="Search all notes" accessibility-label="Search notes"
+        autocapitalization-type="none" autocorrection-type="no" text={app.query} data-testid="notes-search"
+        oneditingChanged={event => search(event.detail.text)}></ui-search-text-field>
+    </div>
   {/if}
   <div class="ui-workspace-scroll notes" data-testid="notes-scroll">
     {#if app.loadFailed}

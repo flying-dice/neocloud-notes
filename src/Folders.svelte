@@ -30,7 +30,7 @@
     </button>
     <h2 id="folders-title" class="ui-title-bar-title" tabindex="-1">Folders</h2>
   </header>
-  <div class="ui-workspace-scroll folders">
+  <div class="ui-workspace-scroll ui-sidebar-content folders">
     {#if !app.loadFailed}
       <section class="ui-section" aria-labelledby="library-title">
         <h3 id="library-title" class="ui-section-header ui-list-secondary">Library</h3>
