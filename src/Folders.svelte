@@ -46,7 +46,7 @@
       </section>
     {/if}
   </div>
-  <footer class="pane-foot folders-foot">
+  <footer class="ui-workspace-pane-foot ui-workspace-pane-foot--centered">
     <button class="ui-toolbar-icon ui-toolbar-icon--glass" type="button" aria-label="New Folder" data-testid="notes-new-folder"
       onclick={() => openNewFolder()}>
       <ui-image-view image="folder.badge.plus" point-size="19" aria-hidden="true"></ui-image-view>

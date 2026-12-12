@@ -107,7 +107,7 @@
     {/if}
   </div>
   {#if !app.loadFailed}
-    <footer class="pane-foot notes-foot" data-testid="notes-toolbar">
+    <footer class="ui-workspace-pane-foot ui-workspace-pane-foot--compact-floating" data-testid="notes-toolbar">
       <span class="ui-toolbar-capsule ui-toolbar-icon--glass" data-testid="notes-count">
         {shownNotes.length} Note{shownNotes.length === 1 ? '' : 's'}
       </span>
