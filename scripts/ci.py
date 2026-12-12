@@ -76,7 +76,7 @@ def run(command, *, retries=1, capture=False, cwd=ROOT, env=None):
         if attempt < retries:
             say(f"  exited {result.returncode}; retrying in {5 * attempt}s ({attempt}/{retries - 1})")
             time.sleep(5 * attempt)
-    raise Failed(f"{Path(str(command[0])).name} {' '.join(str(part) for part in command[1:3])} … exited {result.returncode}")
+    raise Failed(f"{Path(str(command[0])).name} {' '.join(str(part) for part in command[1:3])} ... exited {result.returncode}")
 
 
 def last_line(output):
@@ -97,11 +97,12 @@ class NoAuthOnRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def download(name):
-    """Fetch a pinned download from scripts/ci.json once, check its sha256 and cache it."""
+    """Fetch a pinned download from scripts/ci.json once, check its sha256 and cache it under its own name."""
     spec = CONFIG["downloads"][name]
-    url = spec["url"]
-    target = cache_dir() / "downloads" / (spec.get("sha256", "")[:12] + "-" + url.rsplit("/", 1)[-1])
-    if target.is_file() and _sha256(target) == spec.get("sha256", _sha256(target)):
+    url, sha256 = spec["url"], spec["sha256"]
+    target = cache_dir() / "downloads" / sha256[:16] / url.rsplit("/", 1)[-1]
+    partial = target.with_name(target.name + ".part")
+    if target.is_file() and _sha256(target) == sha256:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     opener = urllib.request.build_opener(NoAuthOnRedirect)
@@ -112,7 +113,7 @@ def download(name):
     say(f"$ download {url}")
     for attempt in range(1, 4):
         try:
-            with opener.open(request, timeout=60) as response, open(target.with_suffix(".part"), "wb") as out:
+            with opener.open(request, timeout=60) as response, open(partial, "wb") as out:
                 shutil.copyfileobj(response, out)
             break
         except OSError as error:
@@ -120,10 +121,10 @@ def download(name):
                 raise Failed(f"could not download {url}: {error}")
             say(f"  {error}; retrying in {5 * attempt}s")
             time.sleep(5 * attempt)
-    actual = _sha256(target.with_suffix(".part"))
-    if "sha256" in spec and actual != spec["sha256"]:
-        raise Failed(f"{url} has sha256 {actual}, expected {spec['sha256']}")
-    target.with_suffix(".part").replace(target)
+    actual = _sha256(partial)
+    if actual != sha256:
+        raise Failed(f"{url} has sha256 {actual}, expected {sha256}")
+    partial.replace(target)
     if spec.get("executable"):
         target.chmod(0o755)
     return target
@@ -161,7 +162,7 @@ class Run:
         self.out = args.out
         self.tag = args.tag
         self.archives = {}
-        self.has_node = (ROOT / "package.json").is_file()
+        self.has_node = builds_with_node()
 
     def expand(self, command, **extra):
         values = {"tag": self.tag, "out": str(self.out), "app": CONFIG["app"], "python": sys.executable, **extra}
@@ -318,10 +319,16 @@ class Run:
         return f"in {image}"
 
 
+def builds_with_node():
+    """Whether the app has browser assets to install and build with npm."""
+    package = ROOT / "package.json"
+    return package.is_file() and "build" in json.loads(package.read_text(encoding="utf-8")).get("scripts", {})
+
+
 def plan_for(args):
     """The steps a job runs, in CI order: cheapest first."""
     has = lambda key: key in CONFIG  # noqa: E731
-    node = (ROOT / "package.json").is_file()
+    node = builds_with_node()
     verify = ["env"]
     verify += ["requirements"] if has("requirements") else []
     verify += ["install", "build"] if node else []
