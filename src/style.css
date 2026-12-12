@@ -1,11 +1,11 @@
 /* What the approved Notes card has of its own (neocloud-apps/design/2026-12-03-migration-review/02-notes.png), measured
    at 1032. The accent is the window's tint-color (App.svelte); the rest is the kit's, set through its hooks. */
 
-/* The card's dividers (225 and 545 at 1032, scaled up on a desktop; 320 beside the overlay folders), its yellow selection
-   (#f3e5cb on the canvas, #fceed3 on an island), 24 pt islands and section headings 20 in */
+/* The card's dividers (225 and 545 at 1032, scaling with the window, product owner 13 December; 320 beside the overlay
+   folders), its yellow selection (#f3e5cb on the canvas, #fceed3 on an island), 24 pt islands and section headings 20 in */
 .ui-workspace {
-  --ui-workspace-primary-width: clamp(196px, 21.8vw, 280px);
-  --ui-workspace-list-width: clamp(280px, 31.01vw, 340px);
+  --ui-workspace-primary-width: calc(100vw * 225 / 1032);
+  --ui-workspace-list-width: calc(100vw * 320 / 1032);
   --ui-workspace-medium-list-width: 320px;
   --ui-list-selection: light-dark(rgb(238 161 11 / 18%), rgb(238 161 11 / 24%));
   --ui-list-island-radius: 24px;
@@ -49,13 +49,17 @@
   --ui-list-separator-inset-end: 20px;
 }
 
-/* The note page: the date centred over the title and text, 44 in from the pane, at most 680 wide */
-.note-page { display: grid; grid-template-columns: minmax(0, 680px); align-content: start; gap: 16px; padding: 28px 44px 40px; }
+/* The note page: the date centred over the title and text, 44 in from the pane, at most 680 wide; the text reaches the
+   pane's foot, so the space under it is the note's */
+.note-page { display: flex; flex-direction: column; gap: 16px; padding: 28px 44px 40px; }
+.note-page > * { width: 100%; max-width: 680px; }
 .stamp { text-align: center; }
+.note-text { flex: 1 0 auto; display: flex; flex-direction: column; }
 
-/* The note's first line in Title 1 (grown to fit by the window), the rest in body text 24 below */
-.note-title { overflow: hidden; font: var(--fleet-font-title1); }
-.note-body { margin-top: 24px; min-height: 60vh; }
+/* The note's first line in Title 1 (grown to fit by the window; Kit gap: .ui-editor takes its type from around it), its
+   44 pt target reaching 5 past the line above and below; the rest in body text 24 below */
+.note-title { overflow: hidden; font: var(--fleet-font-title1); padding-block: 5px; margin-block: -5px; }
+.note-body { flex: 1 0 auto; margin-top: 24px; }
 
 /* Phone: the count and New Note float 27 in and 24 up over the list, whose last row scrolls clear of them; the page 24 in */
 @media (width < 700px) {

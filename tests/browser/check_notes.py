@@ -186,9 +186,11 @@ class BrowserChecks(unittest.TestCase):
                     expect(self.page.get_by_test_id("notes-search")).to_be_visible()
                     if width >= 700:
                         expect(self.textbox("Note title")).to_have_value("Launch demo notes")
+                        # The review's N7: the title is a 44 pt target.
+                        self.assertGreaterEqual(self.textbox("Note title").bounding_box()["height"], 44)
                     if width >= 900:
-                        # The card's 225 and 320 at 1032, scaled with the window up to the kit's 280 and 340.
-                        primary, middle = min(max(196, width * 0.218), 280), min(max(280, width * 0.3101), 340)
+                        # The card's 225 and 320 at 1032, scaled with the window (product owner, 13 December).
+                        primary, middle = width * 225 / 1032, width * 320 / 1032
                         sidebar = self.page.get_by_test_id("notes-folders").bounding_box()
                         notes = self.page.get_by_test_id("notes-list").bounding_box()
                         detail = self.page.get_by_test_id("notes-detail").bounding_box()
